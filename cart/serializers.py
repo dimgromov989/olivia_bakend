@@ -45,6 +45,13 @@ class CartItemSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Количество должно быть больше 0")
         return value
 
+    def validate_product(self, product):
+        if not product.is_active:
+            raise serializers.ValidationError("Товар недоступен")
+        if not product.is_available or product.is_out_of_stock:
+            raise serializers.ValidationError("Товар временно недоступен")
+        return product
+
     def create(self, validated_data):
         cart = get_or_create_cart(self.context["request"])
         product = validated_data["product"]

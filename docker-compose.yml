@@ -83,6 +83,9 @@ services:
       
       # MinIO - ВНЕШНИЙ URL (для формирования ссылок на файлы)
       - AWS_S3_CUSTOM_DOMAIN=localhost:9000/olivia-pizza-media
+
+      - ALLOWED_HOSTS=localhost,127.0.0.1,web
+      - CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
       
     depends_on:
       db:

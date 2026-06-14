@@ -37,6 +37,8 @@ class CartItem(models.Model):
 
     @property
     def total_price(self):
+        if not self.product:
+            return 0
         return self.product.price * self.quantity
 
     class Meta:

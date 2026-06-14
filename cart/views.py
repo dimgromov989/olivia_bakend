@@ -14,7 +14,7 @@ from rest_framework.response import Response
 
 from .models import Cart, CartItem
 from .serializers import CartItemSerializer, CartSerializer
-from .utils import get_or_create_cart
+from .utils import get_or_create_cart, set_guest_cart_cookie
 
 
 @extend_schema_view(
@@ -48,15 +48,15 @@ class CartViewSet(viewsets.GenericViewSet):
     def list(self, request, *args, **kwargs):
         cart = get_or_create_cart(request)
         serializer = self.get_serializer(cart)
-        return Response(serializer.data)
+        response = Response(serializer.data)
+        return set_guest_cart_cookie(response, request, cart)
 
     @action(detail=False, methods=["delete"])
     def clear(self, request):
         cart = get_or_create_cart(request)
         cart.items.all().delete()
-        return Response(
-            {"detail": "Корзина очищена"}, status=status.HTTP_204_NO_CONTENT
-        )
+        response = Response(status=status.HTTP_204_NO_CONTENT)
+        return set_guest_cart_cookie(response, request, cart)
 
 
 @extend_schema_view(
@@ -128,10 +128,12 @@ class CartItemViewSet(viewsets.GenericViewSet):
         return CartItem.objects.filter(cart=cart)
 
     def create(self, request, *args, **kwargs):
+        cart = get_or_create_cart(request)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+        response = Response(serializer.data, status=status.HTTP_201_CREATED)
+        return set_guest_cart_cookie(response, request, cart)
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -149,4 +151,6 @@ class CartItemViewSet(viewsets.GenericViewSet):
             else:
                 instance.delete()
 
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        cart = get_or_create_cart(request)
+        response = Response(status=status.HTTP_204_NO_CONTENT)
+        return set_guest_cart_cookie(response, request, cart)
