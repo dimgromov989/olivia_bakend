@@ -4,6 +4,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
+# Системные зависимости для PostgreSQL и сборки
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         curl \
@@ -14,27 +15,22 @@ RUN apt-get update \
 
 WORKDIR /app
 
-RUN pip install --upgrade pip \
-    && pip install \
-        "django>=5.0,<6.0" \
-        "djangorestframework>=3.14.0" \
-        "psycopg2-binary>=2.9.9" \
-        "python-dotenv>=1.0.0" \
-        "drf-polymorphic>=2.1.1,<3.0.0" \
-        "drf-spectacular>=0.29.0,<0.30.0" \
-        "Pillow>=10.0.0" \
-        "django-storages>=1.14.6,<2.0.0" \
-        "boto3>=1.43.24,<2.0.0" \
-        "django-cors-headers>=4.3.0" \
-        "djangorestframework-simplejwt>=5.3.0" \
-        "django-unfold>=0.97.0"
+# 1. Копируем файл зависимостей (для кэширования слоя Docker)
+COPY requirements.txt .
 
+# 2. Устанавливаем зависимости через pip
+RUN pip install --upgrade pip \
+    && pip install -r requirements.txt
+
+# 3. Копируем весь код проекта
 COPY . .
 
+# Создаём необходимые директории
 RUN mkdir -p /app/media /app/static /app/staticfiles
 
 EXPOSE 8000
 
+# Копируем и делаем исполняемым entrypoint
 COPY entrypoint.sh /entrypoint.sh
 RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 

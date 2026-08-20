@@ -4,7 +4,8 @@ from .models import Order, OrderItem
 
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
-    extra = 1
+    extra = 0
+    min_num = 0
     fields = ['product', 'quantity', 'price_at_order', 'total_price']
     readonly_fields = ['total_price']
     autocomplete_fields = ['product']

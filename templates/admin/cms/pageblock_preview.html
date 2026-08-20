@@ -189,11 +189,11 @@
         {% if block.block_type == 'PRODUCT_CAROUSEL' %}
             <div class="carousel">
                 <h2>{{ block.payload.title|default:"Хиты продаж" }}</h2>
-                {% if block.payload.product_slugs %}
+                {% if block.payload.product_ids %}
                     <div class="carousel-list">
-                        {% for slug in block.payload.product_slugs %}
+                        {% for product_id in block.payload.product_ids %}
                             <div class="carousel-item">
-                                <div class="product-slug">{{ slug }}</div>
+                                <div class="product-slug">ID {{ product_id }}</div>
                                 <p>Товар</p>
                             </div>
                         {% endfor %}

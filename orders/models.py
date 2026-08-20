@@ -32,9 +32,7 @@ class Order(models.Model):
     delivery_address = models.TextField("Адрес доставки")
     phone = models.CharField("Телефон", max_length=20)
     comment = models.TextField("Комментарий", blank=True)
-    total_price = models.DecimalField(
-        "Сумма заказа", max_digits=10, decimal_places=2, default=0
-    )
+    total_price = models.PositiveIntegerField("Сумма заказа (₽)", default=0)
     created_at = models.DateTimeField("Создан", auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField("Обновлён", auto_now=True)
 
@@ -69,10 +67,8 @@ class OrderItem(models.Model):
         verbose_name="Товар",
     )
 
-    price_at_order = models.DecimalField(
-        "Цена на момент заказа", 
-        max_digits=8, 
-        decimal_places=2,
+    price_at_order = models.PositiveIntegerField(
+        "Цена на момент заказа (₽)",
         null=True,
         blank=True,
     )
@@ -83,18 +79,21 @@ class OrderItem(models.Model):
         verbose_name_plural = "Позиции заказа"
 
     def __str__(self):
-        return f"{self.quantity} x {self.product.name}"
+        product_name = self.product.name if self.product_id else "товар не выбран"
+        return f"{self.quantity} x {product_name}"
 
     @property
     def total_price(self):
         """Сумма по этой позиции."""
-        if self.price_at_order is None:
+        price = self.price_at_order
+        quantity = self.quantity
+        if price is None or quantity is None:
             return 0
-        return self.price_at_order * self.quantity
+        return price * quantity
 
     def save(self, *args, **kwargs):
         """Автозаполнение цены при сохранении."""
-        if not self.price_at_order and self.product:
+        if self.price_at_order is None and self.product:
             self.price_at_order = self.product.price
         super().save(*args, **kwargs)
         if self.order_id:

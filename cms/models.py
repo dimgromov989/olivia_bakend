@@ -16,7 +16,7 @@ class PageBlock(TimeStampedModel):
         "Данные блока (JSON)",
         default=dict,
         blank=True,
-        help_text="Для BANNER: {'title': '...', 'image_url': '...'} | Для CATEGORY_GRID: {'category_ids': [1, 2]}",
+        help_text="BANNER: title, image_url | CATEGORY_GRID: category_ids | PRODUCT_CAROUSEL: product_ids",
     )
 
     sort_order = models.PositiveIntegerField("Порядок отображения", default=0)

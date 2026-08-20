@@ -9,11 +9,7 @@ until pg_isready -h db -U postgres -d menu; do
   sleep 2
 done
 
-# Создаем миграции для новых приложений
-echo "🔄 Создание миграций..."
-python manage.py makemigrations --noinput
-
-# Применяем миграции
+# Применяем миграции (makemigrations убран, это делается локально!)
 echo "🔄 Применение миграций..."
 python manage.py migrate --noinput
 
@@ -21,7 +17,7 @@ python manage.py migrate --noinput
 echo "📦 Сборка статических файлов..."
 python manage.py collectstatic --noinput --clear || echo "⚠️ collectstatic failed, skipping..."
 
-# Создаём суперпользователя (ИСПРАВЛЕНО под кастомную модель User)
+# Создаём суперпользователя
 echo "👤 Создание суперпользователя..."
 python manage.py shell << EOF
 from django.contrib.auth import get_user_model

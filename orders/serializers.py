@@ -5,11 +5,9 @@ from .models import Order, OrderItem
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
-    product_name = serializers.CharField(source='product.name', read_only=True)
-    
-    total_price = serializers.DecimalField(
-        max_digits=10, decimal_places=2, read_only=True
-    )
+    product_name = serializers.CharField(source="product.name", read_only=True)
+    price_at_order = serializers.IntegerField(allow_null=True)
+    total_price = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = OrderItem

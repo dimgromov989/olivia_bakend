@@ -128,15 +128,15 @@ class ProductCarouselBlockForm(forms.ModelForm):
     title = forms.CharField(
         label="Заголовок секции", max_length=200, required=False, initial="Хиты продаж"
     )
-    product_slugs = forms.CharField(
+    product_ids = forms.CharField(
         label="Товары",
         widget=forms.TextInput(
             attrs={
-                "placeholder": "Введите slug товаров через запятую (например: pepperoni,margarita)",
+                "placeholder": "Введите ID товаров через запятую (например: 1,2,3)",
                 "class": "vTextField",
             }
         ),
-        help_text="Slug товаров из таблицы menu_product (через запятую)",
+        help_text="ID товаров из таблицы menu_product (через запятую)",
     )
 
     class Meta:
@@ -149,17 +149,19 @@ class ProductCarouselBlockForm(forms.ModelForm):
             self.fields["title"].initial = self.instance.payload.get(
                 "title", "Хиты продаж"
             )
-            product_slugs = self.instance.payload.get("product_slugs", [])
-            self.fields["product_slugs"].initial = ",".join(product_slugs)
+            product_ids = self.instance.payload.get("product_ids", [])
+            self.fields["product_ids"].initial = ",".join(map(str, product_ids))
 
     def save(self, commit=True):
         instance = super().save(commit=False)
-        product_slugs_str = self.cleaned_data["product_slugs"]
-        product_slugs = [x.strip() for x in product_slugs_str.split(",") if x.strip()]
+        product_ids_str = self.cleaned_data["product_ids"]
+        product_ids = [
+            int(x.strip()) for x in product_ids_str.split(",") if x.strip().isdigit()
+        ]
 
         instance.payload = {
             "title": self.cleaned_data["title"],
-            "product_slugs": product_slugs,
+            "product_ids": product_ids,
         }
         if commit:
             instance.save()
