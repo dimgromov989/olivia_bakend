@@ -78,9 +78,9 @@ class PageBlockAdmin(admin.ModelAdmin):
                 (
                     "Карусель товаров",
                     {
-                        "fields": ("title", "product_slugs"),
-                        "description": "Укажите slug товаров через запятую. "
-                        "Например: pepperoni,margarita,four-cheese",
+                        "fields": ("title", "product_ids"),
+                        "description": "Укажите ID товаров через запятую. "
+                        "Например: 1,2,3",
                     },
                 ),
             ]

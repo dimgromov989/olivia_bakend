@@ -65,25 +65,26 @@ services:
       # Django
       - SECRET_KEY=django-insecure-vzsi27*6f5zd9(a2^kvli#z2=&v+252*8mk+gv*bg!5+ajctbr
       - DEBUG=True
-      
+
       # Database
       - NAME=menu
       - USER=postgres
       - PASSWORD=c2exy
       - HOST=db
       - PORT=5432
-      
-      # MinIO - ВНУТРЕННИЙ URL (для подключения Django к MinIO)
+
+      # MinIO
       - USE_S3=True
       - AWS_STORAGE_BUCKET_NAME=olivia-pizza-media
       - AWS_S3_REGION_NAME=us-east-1
       - AWS_ACCESS_KEY_ID=minioadmin
       - AWS_SECRET_ACCESS_KEY=minioadmin123
       - AWS_S3_ENDPOINT_URL=http://minio:9000
-      
-      # MinIO - ВНЕШНИЙ URL (для формирования ссылок на файлы)
       - AWS_S3_CUSTOM_DOMAIN=localhost:9000/olivia-pizza-media
-      
+
+      - ALLOWED_HOSTS=localhost,127.0.0.1,web
+      - CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+
     depends_on:
       db:
         condition: service_healthy

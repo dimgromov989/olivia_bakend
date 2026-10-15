@@ -13,6 +13,8 @@ urlpatterns = [
     path("api/menu/", include("menu.urls")),
     path("api/cms/", include("cms.urls")),
     path("api/cart/", include("cart.urls")),
+    path("api/auth/", include("users.urls")),
+    path("api/orders/", include("orders.urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path(
         "api/docs/",

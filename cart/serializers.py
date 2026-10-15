@@ -6,15 +6,11 @@ from .utils import get_or_create_cart
 
 class CartItemSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source="product.name", read_only=True)
-    product_price = serializers.DecimalField(
-        source="product.price", max_digits=10, decimal_places=2, read_only=True
-    )
+    product_price = serializers.IntegerField(source="product.price", read_only=True)
 
     product_image_url = serializers.SerializerMethodField()
 
-    total_price = serializers.DecimalField(
-        max_digits=10, decimal_places=2, read_only=True
-    )
+    total_price = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = CartItem
@@ -45,6 +41,13 @@ class CartItemSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Количество должно быть больше 0")
         return value
 
+    def validate_product(self, product):
+        if not product.is_active:
+            raise serializers.ValidationError("Товар недоступен")
+        if not product.is_available or product.is_out_of_stock:
+            raise serializers.ValidationError("Товар временно недоступен")
+        return product
+
     def create(self, validated_data):
         cart = get_or_create_cart(self.context["request"])
         product = validated_data["product"]
@@ -64,9 +67,7 @@ class CartItemSerializer(serializers.ModelSerializer):
 
 class CartSerializer(serializers.ModelSerializer):
     items = CartItemSerializer(many=True, read_only=True)
-    total_price = serializers.DecimalField(
-        max_digits=10, decimal_places=2, read_only=True
-    )
+    total_price = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Cart

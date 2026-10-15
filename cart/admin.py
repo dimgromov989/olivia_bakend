@@ -38,7 +38,6 @@ class CartAdmin(admin.ModelAdmin):
     )
     search_fields = (
         "user__email",
-        "user__username",
         "session_id",
     )
     readonly_fields = (
